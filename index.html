@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chasse au Trésor – Domaine de Petpenoun</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --gold-dark: #8b6914;
+      --parchment: #f5ead6;
+      --parchment-dark: #e2cfa8;
+      --ink: #2b1e0e;
+      --ink-light: #4a3520;
+      --forest: #2d4a1e;
+      --forest-light: #3d6429;
+      --red-seal: #8b1a1a;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: #1a1208;
+      font-family: 'Crimson Pro', serif;
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* Starry background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 30%, rgba(201,168,76,0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 70%, rgba(45,74,30,0.12) 0%, transparent 50%),
+        #1a1208;
+      z-index: 0;
+    }
+
+    .stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--gold-light);
+      animation: twinkle var(--dur, 3s) ease-in-out infinite var(--delay, 0s);
+      opacity: 0;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(0.8); }
+      50% { opacity: var(--op, 0.6); transform: scale(1.2); }
+    }
+
+    /* === MAIN WRAPPER === */
+    .scene {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    /* === PARCHMENT CARD === */
+    .card {
+      background: var(--parchment);
+      border-radius: 4px;
+      max-width: 560px;
+      width: 100%;
+      position: relative;
+      box-shadow:
+        0 0 0 2px var(--gold-dark),
+        0 0 0 6px var(--parchment-dark),
+        0 0 0 8px var(--gold-dark),
+        0 0 60px rgba(201,168,76,0.25),
+        0 20px 80px rgba(0,0,0,0.7);
+      animation: cardReveal 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translateY(30px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Aged texture overlay */
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+      border-radius: 4px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.4;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 2;
+      padding: 2.5rem 2.5rem 2rem;
+    }
+
+    /* === HEADER / BADGE === */
+    .badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 1.8rem;
+      animation: fadeUp 0.8s 0.3s both;
+    }
+
+    .badge-icon {
+      font-size: 2.8rem;
+      filter: drop-shadow(0 2px 8px rgba(201,168,76,0.5));
+      animation: float 4s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .domain-name {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold-dark);
+      margin-top: 0.6rem;
+      opacity: 0.85;
+    }
+
+    /* Decorative divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin: 0.5rem 0 1.6rem;
+    }
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dark), transparent);
+    }
+    .divider-gem { color: var(--gold-dark); font-size: 0.9rem; }
+
+    /* === ÉTAPE BADGE === */
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--forest);
+      color: var(--gold-light);
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      padding: 0.35rem 0.9rem;
+      border-radius: 2px;
+      border: 1px solid var(--gold-dark);
+      margin-bottom: 1.2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    /* === MAIN TITLE === */
+    .title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(1.3rem, 5vw, 1.9rem);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+      text-shadow: 1px 1px 0 rgba(255,255,255,0.5);
+    }
+
+    .subtitle {
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--ink-light);
+      line-height: 1.5;
+      margin-bottom: 1.6rem;
+    }
+
+    /* === INPUT SECTION === */
+    .input-section {
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.8s 0.5s both;
+    }
+
+    .input-label {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--forest);
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+      display: block;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      gap: 0.8rem;
+    }
+
+    .number-input {
+      flex: 1;
+      background: rgba(255,255,255,0.6);
+      border: 2px solid var(--gold-dark);
+      border-radius: 3px;
+      padding: 0.9rem 1.2rem;
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+      outline: none;
+      transition: all 0.3s;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.08);
+      -moz-appearance: textfield;
+    }
+    .number-input::-webkit-inner-spin-button,
+    .number-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+    .number-input:focus {
+      border-color: var(--gold);
+      background: rgba(255,255,255,0.85);
+      box-shadow: 0 0 0 3px rgba(201,168,76,0.2), inset 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .number-input.error {
+      border-color: var(--red-seal);
+      animation: shake 0.4s;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .submit-btn {
+      background: var(--forest);
+      color: var(--gold-light);
+      border: 2px solid var(--gold-dark);
+      border-radius: 3px;
+      padding: 0.9rem 1.4rem;
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.25s;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .submit-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+    }
+    .submit-btn:hover {
+      background: var(--forest-light);
+      border-color: var(--gold);
+      color: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+    .submit-btn:active { transform: translateY(0); }
+
+    /* === FEEDBACK MESSAGES === */
+    .feedback {
+      min-height: 2.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+      font-style: italic;
+      padding: 0.6rem 0.8rem;
+      border-radius: 3px;
+      transition: all 0.3s;
+      animation: fadeUp 0.4s both;
+    }
+    .feedback.error {
+      background: rgba(139,26,26,0.08);
+      color: var(--red-seal);
+      border-left: 3px solid var(--red-seal);
+    }
+    .feedback.hidden { opacity: 0; min-height: 0; padding: 0; }
+
+    /* === SUCCESS PANEL === */
+    .success-panel {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 1.8rem 1rem 1rem;
+      animation: successReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .success-panel.visible { display: flex; }
+
+    @keyframes successReveal {
+      from { opacity: 0; transform: scale(0.9); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .success-seal {
+      width: 90px;
+      height: 90px;
+      background: var(--red-seal);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      margin-bottom: 1.2rem;
+      box-shadow:
+        0 0 0 4px var(--parchment-dark),
+        0 0 0 6px var(--gold-dark),
+        0 8px 24px rgba(0,0,0,0.4);
+      animation: sealPop 0.5s 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    @keyframes sealPop {
+      from { transform: scale(0) rotate(-20deg); }
+      to   { transform: scale(1) rotate(0deg); }
+    }
+
+    .success-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.3rem;
+      color: var(--forest);
+      margin-bottom: 0.4rem;
+    }
+
+    .success-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      width: 100%;
+      margin: 1rem 0;
+    }
+    .success-divider-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dark), transparent);
+    }
+
+    .enigma-reveal-label {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.3em;
+      color: var(--gold-dark);
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+
+    .enigma-box {
+      background: var(--forest);
+      color: var(--parchment);
+      border: 2px solid var(--gold-dark);
+      border-radius: 3px;
+      padding: 1.4rem 1.6rem;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      text-align: left;
+      width: 100%;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(201,168,76,0.2);
+      position: relative;
+    }
+
+    .enigma-box::before {
+      content: '❝';
+      font-family: Georgia, serif;
+      position: absolute;
+      top: -0.5rem;
+      left: 0.8rem;
+      font-size: 2rem;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .enigma-text {
+      padding-left: 1rem;
+      font-style: italic;
+      color: var(--parchment);
+    }
+
+    .enigma-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(201,168,76,0.15);
+      border: 1px solid var(--gold-dark);
+      color: var(--gold-light);
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.15em;
+      padding: 0.3rem 0.7rem;
+      border-radius: 2px;
+      margin-top: 0.8rem;
+    }
+
+    .reset-btn {
+      margin-top: 1.4rem;
+      background: transparent;
+      border: 1px solid var(--gold-dark);
+      color: var(--gold-dark);
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.5rem;
+      letter-spacing: 0.15em;
+      padding: 0.4rem 0.9rem;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.2s;
+      opacity: 0.7;
+    }
+    .reset-btn:hover { opacity: 1; background: rgba(201,168,76,0.08); }
+
+    /* === FOOTER === */
+    .card-footer {
+      border-top: 1px solid var(--parchment-dark);
+      padding: 0.9rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .footer-text {
+      font-size: 0.8rem;
+      color: var(--ink-light);
+      opacity: 0.6;
+      font-style: italic;
+    }
+    .footer-icon { font-size: 1rem; opacity: 0.4; }
+
+    /* Attempts counter */
+    .attempts {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.5rem;
+      letter-spacing: 0.1em;
+      color: var(--ink-light);
+      opacity: 0.6;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Confetti */
+    .confetti-piece {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      top: -10px;
+      animation: confettiFall linear forwards;
+      z-index: 999;
+      pointer-events: none;
+      border-radius: 1px;
+    }
+    @keyframes confettiFall {
+      to { top: 110vh; transform: rotate(var(--rot, 360deg)) translateX(var(--drift, 0px)); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="scene">
+  <div class="card">
+    <div class="card-inner">
+
+      <!-- Entrée normale -->
+      <div id="inputView">
+        <div class="badge">
+          <div class="badge-icon">🗺️</div>
+          <div class="domain-name">Domaine de Petpenoun</div>
+        </div>
+
+        <div class="divider">
+          <div class="divider-line"></div>
+          <div class="divider-gem">✦</div>
+          <div class="divider-line"></div>
+        </div>
+
+        <div class="step-badge">⚔️ &nbsp;Épreuve du Calcul</div>
+
+        <h1 class="title">Le Nombre Mystère</h1>
+        <p class="subtitle">
+          Vous avez résolu le calcul de l'épreuve. Entrez le résultat pour déverrouiller la prochaine énigme et poursuivre votre quête…
+        </p>
+
+        <div class="input-section">
+          <label class="input-label" for="answerInput">Votre réponse</label>
+          <div class="input-wrapper">
+            <input
+              class="number-input"
+              id="answerInput"
+              type="number"
+              placeholder="?"
+              min="0"
+              max="9999"
+              autocomplete="off"
+            />
+            <button class="submit-btn" id="submitBtn" onclick="checkAnswer()">
+              Valider ⚡
+            </button>
+          </div>
+        </div>
+
+        <div class="feedback hidden" id="feedback"></div>
+
+        <div class="attempts" id="attempts"></div>
+      </div>
+
+      <!-- Panneau succès -->
+      <div class="success-panel" id="successPanel">
+        <div class="success-seal">🔓</div>
+        <div class="success-title">Félicitations !</div>
+        <p style="font-style:italic; color:var(--ink-light); margin-bottom:0.5rem; font-size:1rem;">
+          Le Nombre Mystère était bien <strong>11</strong>. Votre esprit est digne de cette quête !
+        </p>
+
+        <div class="success-divider">
+          <div class="success-divider-line"></div>
+          <div class="divider-gem" style="color:var(--gold-dark)">✦</div>
+          <div class="success-divider-line"></div>
+        </div>
+
+        <div class="enigma-reveal-label">📜 Prochaine Énigme</div>
+
+        <div class="enigma-box">
+          <p class="enigma-text">
+            Je suis gardée par les racines et les branches, je murmure sous la pluie et brille sous le soleil. Les oiseaux me connaissent bien, mais je ne suis ni nid ni feuille. Trouvez-moi au cœur du domaine, là où la nature respire le plus fort.
+          </p>
+          <div class="enigma-hint">🧭 Indice : cherchez là où l'eau et la terre se rencontrent</div>
+        </div>
+
+        <button class="reset-btn" onclick="resetGame()">↩ Recommencer</button>
+      </div>
+
+    </div>
+
+    <div class="card-footer">
+      <span class="footer-text">Chasse au Trésor &nbsp;•&nbsp; Domaine de Petpenoun</span>
+      <span class="footer-icon">🌿</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ---- Stars ---- */
+  const starsContainer = document.getElementById('stars');
+  for (let i = 0; i < 55; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      width:${size}px; height:${size}px;
+      --dur:${(Math.random()*3+2).toFixed(1)}s;
+      --delay:${(Math.random()*4).toFixed(1)}s;
+      --op:${(Math.random()*0.5+0.2).toFixed(2)};
+    `;
+    starsContainer.appendChild(s);
+  }
+
+  /* ---- Game logic ---- */
+  const SECRET = 11;
+  let attempts = 0;
+  const MAX_ATTEMPTS = 5;
+
+  const input = document.getElementById('answerInput');
+  const feedback = document.getElementById('feedback');
+  const attemptsEl = document.getElementById('attempts');
+  const inputView = document.getElementById('inputView');
+  const successPanel = document.getElementById('successPanel');
+
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(); });
+
+  function checkAnswer() {
+    const val = parseInt(input.value.trim(), 10);
+
+    if (isNaN(val)) {
+      showError('⚠️ Veuillez entrer un nombre valide.');
+      return;
+    }
+
+    attempts++;
+    updateAttempts();
+
+    if (val === SECRET) {
+      showSuccess();
+    } else {
+      const remaining = MAX_ATTEMPTS - attempts;
+      let hint = '';
+      if (val < SECRET) hint = ' Pensez plus grand… 🔼';
+      else hint = ' Trop grand… 🔽';
+      if (remaining > 0) {
+        showError(`❌ Ce n'est pas le bon nombre.${hint} Il vous reste ${remaining} tentative${remaining > 1 ? 's' : ''}.`);
+      } else {
+        showError(`❌ Nombre de tentatives épuisé. Le nombre mystère était ${SECRET}. Reconsultez votre équipe !`);
+        document.getElementById('submitBtn').disabled = true;
+        input.disabled = true;
+      }
+      input.classList.add('error');
+      setTimeout(() => input.classList.remove('error'), 500);
+    }
+  }
+
+  function showError(msg) {
+    feedback.className = 'feedback error';
+    feedback.innerHTML = msg;
+  }
+
+  function showSuccess() {
+    inputView.style.display = 'none';
+    successPanel.classList.add('visible');
+    launchConfetti();
+  }
+
+  function updateAttempts() {
+    if (attempts > 0 && attempts < MAX_ATTEMPTS) {
+      attemptsEl.textContent = `Tentative ${attempts} / ${MAX_ATTEMPTS}`;
+    }
+  }
+
+  function resetGame() {
+    attempts = 0;
+    input.value = '';
+    input.disabled = false;
+    document.getElementById('submitBtn').disabled = false;
+    feedback.className = 'feedback hidden';
+    feedback.innerHTML = '';
+    attemptsEl.textContent = '';
+    successPanel.classList.remove('visible');
+    inputView.style.display = 'block';
+  }
+
+  /* ---- Confetti ---- */
+  function launchConfetti() {
+    const colors = ['#c9a84c','#e8c97a','#2d4a1e','#f5ead6','#8b1a1a','#fff'];
+    for (let i = 0; i < 60; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.cssText = `
+          left:${Math.random()*100}vw;
+          background:${colors[Math.floor(Math.random()*colors.length)]};
+          width:${Math.random()*8+4}px;
+          height:${Math.random()*8+4}px;
+          --rot:${Math.random()*720}deg;
+          --drift:${(Math.random()-0.5)*120}px;
+          animation-duration:${(Math.random()*2+1.5).toFixed(2)}s;
+          border-radius:${Math.random() > 0.5 ? '50%' : '2px'};
+        `;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }, i * 40);
+    }
+  }
+</script>
+</body>
+</html>
